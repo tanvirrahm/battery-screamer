@@ -74,12 +74,19 @@ class Screamer(private val context: Context) {
         }
     }
 
-    private fun vibrator(): Vibrator? = try {
-        if (Build.VERSION.SDK_INT >= 31)
-            (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
-        else @Suppress("DEPRECATION")
-            context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-    } catch (_: Exception) { null }
+    @Suppress("DEPRECATION")
+    private fun vibrator(): Vibrator? {
+        return try {
+            if (Build.VERSION.SDK_INT >= 31) {
+                val vm = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
+                vm.defaultVibrator
+            } else {
+                context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     /** 1.3 s of rising-then-falling sawtooth + square with vibrato and a bit of noise. */
     private fun buildScream(): ShortArray {
